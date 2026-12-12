@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生き物と体のたんけん</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f8e8;color:#223;font-family:"UD デジタル 教科書体 NP-R","UD デジタル 教科書体 N-R","UD Digi Kyokasho NP-R","UD Digi Kyokasho N-R","BIZ UDPGothic","Hiragino Maru Gothic ProN",Meiryo,sans-serif;text-align:center}
+main{max-width:600px;margin:auto;padding:12px}
+h1{font-size:1.45rem;color:#2e6b1f}h2{font-size:1.1rem}
+button{font:inherit;cursor:pointer;border:2px solid #4c9436;background:#fff;color:#245a17;border-radius:14px;padding:12px 8px;font-size:1.05rem;font-weight:bold}
+button:disabled{cursor:default}
+.col{display:grid;gap:10px;margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.card{background:#fff;border-radius:16px;padding:16px;font-size:1.2rem;font-weight:bold}
+.ok{background:#ffe0e0;border-color:#d33}.ng{background:#ddd;border-color:#777}
+.big{font-size:2.4rem}
+#msg{font-weight:bold;min-height:3.2em;margin:10px;line-height:1.6}
+svg{width:100%;height:70vh;background:#fff;border-radius:14px;touch-action:none;user-select:none}
+svg text{font-weight:bold;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#223;font-size:13px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app=document.getElementById("app"),$=id=>document.getElementById(id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function menu(){app.innerHTML=`<h1>🌱 生き物と体のたんけん</h1><div class="col">
+<button onclick="quiz('bug')">🐛 こん虫クイズ（3年）</button>
+<button onclick="quiz('plant')">🌻 植物クイズ（3年〜）</button>
+<button onclick="growMenu()">🌱 育ち方ならべかえ</button>
+<button onclick="puzzle('organ')">🫀 体のパズル：ないぞう（6年）</button>
+<button onclick="puzzle('bone')">🦴 体のパズル：ほね（4年）</button></div>`;scrollTo(0,0)}
+
+/* クイズ：[問題, 正解, まちがい×3, せつめい] */
+const Q={bug:[
+["こん虫の体は、いくつの部分に分かれている？","3つ","2つ","4つ","5つ","頭・むね・はらの3つです。"],
+["こん虫のあしは何本？","6本","4本","8本","10本","こん虫のあしは6本です。"],
+["こん虫のあしは、体のどこについている？","むね","頭","はら","おしり","6本とも、むねについています。"],
+["こん虫では<u>ない</u>のはどれ？","クモ","アリ","チョウ","バッタ","クモはあしが8本で、こん虫ではありません。"],
+["こん虫では<u>ない</u>のはどれ？","ダンゴムシ","カブトムシ","トンボ","ハチ","ダンゴムシはあしが14本あります。"],
+["さなぎになるこん虫はどれ？","カブトムシ","バッタ","トンボ","カマキリ","カブトムシは、たまご→よう虫→さなぎ→せい虫と育ちます。"],
+["さなぎに<u>ならない</u>こん虫はどれ？","トンボ","チョウ","アリ","カブトムシ","トンボは、よう虫（やご）からせい虫になります。"],
+["モンシロチョウがたまごを産むのはどこ？","キャベツの葉","ミカンの葉","土の中","水の中","よう虫がキャベツを食べます。"],
+["アゲハがたまごを産むのはどこ？","ミカンの葉","キャベツの葉","クヌギのみき","水の中","アゲハのよう虫はミカンやサンショウの葉を食べます。"],
+["トンボのよう虫を何という？","やご","あおむし","ぼうふら","まゆ","やごは水の中でくらします。"],
+["チョウの口はどんな形？","ストローのような形","かむための大きなあご","はりのような形","くちばし","花のみつをすいます。"],
+["こん虫のしょっ角は、体のどこにある？","頭","むね","はら","あし","頭には目やしょっ角、口があります。"]
+],plant:[
+["たねから最初に出てくる葉を何という？","子葉","本葉","花びら","がく","最初の葉は子葉（しよう）です。"],
+["植物の体は、何からできている？","根・くき・葉","葉・花・たね","根・実・花","くき・花・実","根・くき・葉の3つの部分があります。"],
+["水をすい上げるのは、おもにどこ？","根","花","実","葉","根からすった水は、くきを通って全体に運ばれます。"],
+["花がさいた後にできるのは？","実","子葉","根","くき","実の中にたねができます。"],
+["たねの発芽に<u>必ずしも必要ない</u>ものは？","土","水","空気","てきした温度","発芽の条件は、水・空気・適した温度です。（5年）"],
+["葉で、日光を使って作られるものは？","でんぷん","しお","ちっ素","すな","葉に日光が当たるとでんぷんができます。（6年）"],
+["ヨウ素液は、でんぷんがあると何色になる？","青むらさき色","赤色","黄緑色","白色","ヨウ素でんぷん反応です。（5年）"],
+["水が水じょう気になって葉から出ることを何という？","蒸散","発芽","受粉","消化","葉の気こうから出ていきます。（6年）"],
+["花粉がめしべの先につくことを何という？","受粉","発芽","蒸散","結実","受粉すると実ができます。（5年）"],
+["おばなとめばなが別々にさくのは？","ヘチマ","アサガオ","アブラナ","チューリップ","ヘチマやカボチャには、おばなとめばながあります。（5年）"],
+["ホウセンカの実がじゅくすと、どうなる？","はじけてたねが飛ぶ","水にういて流れる","わた毛が出る","赤いあまい実になる","さわるとはじけます。"],
+["タンポポのたねは、どうやって遠くへ行く？","風に乗る","はじけて飛ぶ","水に流れる","自分で歩く","わた毛で風に乗ります。"]
+]};
+let list,n,score,kind;
+function quiz(k){kind=k;n=0;score=0;list=shuffle(Q[k]).slice(0,10);ask()}
+function ask(){
+  const [q,a,b,c,d,why]=list[n],o=shuffle([a,b,c,d]);
+  app.innerHTML=`<p>${n+1} / 10 もん　せいかい ${score}</p><div class="card">${q}</div><div class="two">${o.map(x=>`<button class="opt">${x}</button>`).join("")}</div><div id="msg" aria-live="polite"></div><div id="next"></div><p><button onclick="menu()">やめる</button></p>`;
+  const bs=[...app.querySelectorAll(".opt")];
+  bs.forEach(x=>x.onclick=()=>{
+    bs.forEach(y=>{y.disabled=true;if(y.textContent===a)y.classList.add("ok")});
+    const ok=x.textContent===a;if(ok)score++;else x.classList.add("ng");
+    $("msg").innerHTML=(ok?"⭕ せいかい！":"❌ ざんねん！")+"<br>"+why;
+    const nx=document.createElement("button");nx.textContent=n<9?"つぎの問題 ▶":"けっかを見る";
+    nx.onclick=()=>{n++;n<10?ask():end(`10もん中 ${score}もん`,`quiz('${kind}')`)};$("next").append(nx);
+  });
+  scrollTo(0,0);
+}
+function end(t,again){app.innerHTML=`<h1>けっか</h1><p class="big">${t}</p><div class="two"><button onclick="${again}">もう一度</button><button onclick="menu()">メニューへ</button></div>`}
+
+/* 育ち方 */
+const G=[
+["モンシロチョウ",["🥚 たまご","🐛 よう虫","🛡️ さなぎ","🦋 せい虫"],"さなぎになる育ち方を「完全へんたい」といいます。"],
+["カブトムシ",["🥚 たまご","🐛 よう虫","🛡️ さなぎ","🪲 せい虫"],"土の中でよう虫からさなぎになります。"],
+["トンボ",["🥚 たまご","💧 よう虫（やご）","🌿 水から出る","✨ せい虫"],"さなぎにならない「不完全へんたい」です。"],
+["バッタ",["🥚 たまご","🐣 小さいよう虫","🔄 皮をぬいで大きくなる","🦗 せい虫"],"さなぎにならず、皮をぬぎながら育ちます。"],
+["カエル",["🥚 たまご","⚫ おたまじゃくし","🦵 後ろあしが出る","💪 前あしが出る","🐸 カエル"],"後ろあしが先に出ます。"],
+["ホウセンカ",["🌰 たね","🌱 子葉が出る","🌿 本葉がふえる","🌸 花がさく","🫛 実ができる"],"実の中には、たねができています。"],
+["ヒマワリ",["🌰 たね","🌱 子葉が出る","🌿 本葉が出てのびる","🌻 花がさく","🌰 たねができる"],"1つのたねから、たくさんのたねができます。"]
+];
+function growMenu(){app.innerHTML=`<h1>🌱 育ち方ならべかえ</h1><div class="two">${G.map((g,i)=>`<button onclick="grow(${i})">${g[0]}</button>`).join("")}</div><button onclick="menu()">もどる</button>`}
+function grow(i){
+  const [name,steps,why]=G[i];let k=0,miss=0;
+  app.innerHTML=`<h2>${name}が育つじゅんにタップしよう</h2><div class="card" id="line">？</div><div class="col">${shuffle(steps).map(s=>`<button class="opt">${s}</button>`).join("")}</div><div id="msg" aria-live="polite"></div><div id="next"></div><p><button onclick="growMenu()">もどる</button></p>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(b.textContent!==steps[k]){miss++;$("msg").textContent="❌ まだ早いみたい";return}
+    b.disabled=true;b.classList.add("ok");k++;$("line").textContent=steps.slice(0,k).join(" → ");$("msg").textContent="⭕";
+    if(k===steps.length){$("msg").innerHTML=`🎉 かんせい！（ミス ${miss}）<br>${why}`;
+      const nx=document.createElement("button");nx.textContent="つぎの生き物 ▶";nx.onclick=()=>grow((i+1)%G.length);$("next").append(nx)}
+  });
+  scrollTo(0,0);
+}
+
+/* 体のパズル：[名前, はたらき, 形, 中心x, 中心y] */
+const el=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const ln=(d,w)=>`<path d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const P={organ:[
+["のう","考えたり、体に命令を出したりする",`<path fill="#f3a9bd" d="M128 42C124 18 148 12 160 18C176 10 198 28 190 46C186 62 134 62 128 42Z"/>`,160,38],
+["はい","空気中の酸素を取り入れ、二酸化炭素を出す",`<path fill="#f5b7a8" d="M150 122C120 122 108 165 108 200Q130 188 150 196ZM170 122C200 122 212 165 212 200Q190 188 170 196Z"/>`,160,160],
+["心ぞう","血液を全身に送り出す",`<path fill="#d9433b" d="M168 196C130 170 154 148 168 164C184 148 204 170 168 196Z"/>`,169,176],
+["かんぞう","養分をたくわえたり、体に悪いものを分解したりする",`<path fill="#9b4a35" d="M108 210Q140 196 176 212Q150 246 110 240Z"/>`,135,222],
+["い","食べ物を消化する",`<path fill="#f2c14e" d="M178 208C214 204 214 250 176 252Q158 252 156 240C182 240 184 230 178 208Z"/>`,188,232],
+["じんぞう","血液から、いらないものをこし出して、にょうを作る（体の後ろがわ）",`<g fill="#a5539a">${el(122,268,11,19)}${el(198,268,11,19)}</g>`,160,268],
+["大ちょう","おもに水分を吸収する",`<g stroke="#d08a5a">${ln("M128 335V268H192V335H172",15)}</g>`,160,300],
+["小ちょう","消化された養分を吸収する",`<g stroke="#f08f8f">${ln("M144 286H176Q186 296 176 300H146Q136 310 146 314H176Q186 324 170 326H148",9)}</g>`,160,306]
+],bone:[
+["ずがいこつ","のうを守る",`<path fill="#f7efd8" d="M130 46C130 8 190 8 190 46Q190 60 178 66V76H142V66Q130 60 130 46Z"/>`,160,42],
+["せぼね","体をささえる",`<g stroke="#c9b98a">${ln("M160 86V296",12)}</g>`,160,190],
+["ろっこつ","心ぞうやはいを守る",`<g stroke="#b09a63">${[124,144,164,184].map(y=>ln(`M160 ${y}C120 ${y} 104 ${y+18} 120 ${y+28}M160 ${y}C200 ${y} 216 ${y+18} 200 ${y+28}`,6)).join("")}</g>`,160,166],
+["こつばん","内ぞうをささえ、足の骨とつながる",`<path fill="#efe3bd" d="M116 280Q160 310 204 280L192 334Q160 312 128 334Z"/>`,160,310],
+["うでの骨","物を持ったり、動かしたりする。ひじの関節で曲がる",`<g stroke="#e3d3a0">${ln("M100 122L76 208L62 290M220 122L244 208L258 290",11)}</g>`,160,206],
+["足の骨","体をささえて歩く。ひざの関節で曲がる",`<g stroke="#e3d3a0">${ln("M134 344L130 448L128 544M186 344L190 448L192 544",13)}</g>`,160,444]
+]};
+const body=`<g fill="#ffe3c9" stroke="#c99" stroke-width="2">${el(160,48,42,44)}<path d="M140 88H180V104Q232 106 238 130L276 296L250 302L214 180L208 345L206 560H172L164 370H156L148 560H114L112 345L106 180L70 302L44 296L82 130Q88 106 140 104Z"/></g>`;
+function puzzle(k){
+  const set=P[k],queue=shuffle(set.map((_,i)=>i));let c=0,miss=0,here=0,start=null,off;
+  app.innerHTML=`<h2 id="name"></h2><svg id="s" viewBox="0 0 440 580">${body}<g id="done"></g><rect x="300" y="0" width="140" height="580" fill="#fff6cf"/><text x="370" y="24">ここから</text><text x="370" y="42">はこぼう</text><g id="piece" stroke="#553" stroke-width="1"></g></svg><div id="msg" aria-live="polite">右の形を、体の正しい場所へ指で動かそう</div><p><button onclick="menu()">やめる</button></p>`;
+  const svg=$("s"),pc=$("piece");
+  const place=(x,y)=>pc.setAttribute("transform",`translate(${x-set[queue[c]][3]} ${y-set[queue[c]][4]})`);
+  const home=()=>{const big=set[queue[c]][3]===160&&["せぼね","うでの骨","足の骨"].includes(set[queue[c]][0]);
+    const [,, ,x,y]=set[queue[c]];if(big){pc.setAttribute("transform",`translate(${370-x*.55} ${290-y*.55}) scale(.55)`)}else place(370,290)};
+  const show=()=>{$("name").textContent=set[queue[c]][0];pc.innerHTML=set[queue[c]][2];here=0;home()};
+  const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  svg.onpointerdown=e=>{if(c>=set.length)return;start=1;svg.setPointerCapture(e.pointerId);const p=pt(e);place(p.x,p.y)};
+  svg.onpointermove=e=>{if(start){const p=pt(e);place(p.x,p.y)}};
+  svg.onpointercancel=()=>{if(start){start=null;home()}};
+  svg.onpointerup=e=>{if(!start)return;start=null;const p=pt(e),[name,work,shape,x,y]=set[queue[c]];
+    if(p.x>300){home();return}
+    if(Math.hypot(p.x-x,p.y-y)<=(here>=3?60:30)){
+      $("done").insertAdjacentHTML("beforeend",`<g stroke="#553" stroke-width="1">${shape}</g>`);
+      $("msg").innerHTML=`⭕ <b>${name}</b><br>${work}`;c++;
+      if(c<set.length)show();else{pc.innerHTML="";$("name").textContent=`🎉 かんせい！（ミス ${miss}）`;
+        $("msg").insertAdjacentHTML("beforeend",`<br><button onclick="puzzle('${k}')">もう一度</button>`)}
+    }else{miss++;here++;home();$("msg").textContent="❌ ちがうみたい。もう一度！";
+      if(here>=3){$("msg").textContent="光っているあたりだよ";svg.insertAdjacentHTML("beforeend",`<circle cx="${x}" cy="${y}" r="30" fill="#ff5a36" opacity=".5"><animate attributeName="opacity" values=".7;0" dur="1.5s" fill="freeze"/></circle>`)}}
+  };
+  show();scrollTo(0,0);
+}
+menu();
+</script>
+</body>
+</html>
