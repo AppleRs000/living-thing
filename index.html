@@ -18,6 +18,7 @@ button:disabled{cursor:default}
 .big{font-size:2.4rem}
 #msg{font-weight:bold;min-height:3.2em;margin:10px;line-height:1.6}
 svg{width:100%;height:70vh;background:#fff;border-radius:14px;touch-action:none;user-select:none}
+svg.has .zp:not(.sel){opacity:.4}.zp{cursor:pointer}.zp.sel{filter:drop-shadow(0 0 5px #ff5a36)}
 svg text{font-weight:bold;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#223;font-size:13px}
 </style>
 </head>
@@ -31,7 +32,8 @@ function menu(){app.innerHTML=`<h1>🌱 生き物と体のたんけん</h1><div 
 <button onclick="quiz('plant')">🌻 植物クイズ（3年〜）</button>
 <button onclick="growMenu()">🌱 育ち方ならべかえ</button>
 <button onclick="puzzle('organ')">🫀 体のパズル：ないぞう（6年）</button>
-<button onclick="puzzle('bone')">🦴 体のパズル：ほね（4年）</button></div>`;scrollTo(0,0)}
+<button onclick="puzzle('bone')">🦴 体のパズル：ほね（4年）</button>
+<button onclick="zukan('organ')">📖 体のずかん（ないぞう・ほね）</button></div>`;scrollTo(0,0)}
 
 /* クイズ：[問題, 正解, まちがい×3, せつめい] */
 const Q={bug:[
@@ -153,6 +155,30 @@ const P={organ:[
 ["ずがいこつ","のうを守る",skull,160,42]
 ]};
 const body=`<g fill="#ffeedd" stroke="#c99" stroke-width="2">${el(160,48,42,44)}<path d="M140 88H180V104Q232 106 238 130L276 296L250 302L214 180L208 345L206 560H172L164 370H156L148 560H114L112 345L106 180L70 302L44 296L82 130Q88 106 140 104Z"/></g>`;
+const X={
+"のう":"頭の骨の中にあり、重さは大人で約1.4kg。体中から集まる情報をまとめている。",
+"じんぞう":"背中がわに2つある、にぎりこぶしくらいの臓器。血液をきれいにして、いらないものと水分をにょうにする。",
+"大ちょう":"長さは約1.5m。のこった食べ物から水分をすい取り、うんこを作る。",
+"小ちょう":"長さは約6〜7mもある。内がわのひだで、養分をたくさんすい取れる。",
+"い":"ふくろの形で、胃液で食べ物をどろどろにする。食べ物は数時間ここにいる。",
+"かんぞう":"体の中で一番大きい臓器。養分のたくわえ、毒の分解、消化を助ける胆じゅう作りなど、仕事がとても多い。",
+"はい":"左右に1つずつ。小さな「はいほう」がたくさんあって、そこで酸素と二酸化炭素を入れかえる。",
+"心ぞう":"大きさはにぎりこぶしくらい。大人は1分間に約70回ちぢんで、血液を送り出している。",
+"ずがいこつ":"いくつもの骨が組み合わさってできていて、目・鼻・口の場所にもなっている。",
+"せぼね":"「つい骨」という小さな骨が積み重なっている。だから体を曲げたり、ひねったりできる。",
+"ろっこつ":"左右12本ずつ。かごのように、はいや心ぞうを守り、息をすうと動く。",
+"こつばん":"上半身の重さをささえて、足に伝える。内ぞうの下をうける、おわんのような形。",
+"うでの骨":"かたからひじまでは1本、ひじから手首までは2本。2本あるから、手首をひねれる。",
+"足の骨":"太ももの骨（大たい骨）は、体で一番長くて太い骨。体をささえて歩くはたらきをする。"
+};
+function zukan(k){
+  const set=P[k];
+  app.innerHTML=`<h2>📖 体のずかん</h2><div class="two"><button onclick="zukan('organ')"${k=="organ"?' class="ok"':''}>ないぞう</button><button onclick="zukan('bone')"${k=="bone"?' class="ok"':''}>ほね</button></div><svg id="s" viewBox="20 0 280 580" style="height:62vh">${DEFS}${body}${set.map((p,i)=>`<g class="zp" data-i="${i}">${p[2]}</g>`).join("")}</svg><div id="msg" aria-live="polite">さわって、しらべてみよう</div><div class="two">${set.map((p,i)=>`<button class="zb" data-i="${i}">${p[0]}</button>`).join("")}</div><p><button onclick="menu()">もどる</button></p>`;
+  const svg=$("s"),show=i=>{svg.classList.add("has");svg.querySelectorAll(".zp").forEach((g,j)=>g.classList.toggle("sel",j==i));$("msg").innerHTML=`<b>${set[i][0]}</b><br>${set[i][1]}<br>💡 ${X[set[i][0]]}`};
+  svg.onclick=e=>{const g=e.target.closest(".zp");if(g)show(+g.dataset.i)};
+  app.querySelectorAll(".zb").forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  scrollTo(0,0);
+}
 function puzzle(k){
   const set=P[k],queue=shuffle(set.map((_,i)=>i));let c=0,miss=0,here=0,start=null,off;
   app.innerHTML=`<h2 id="name"></h2><svg id="s" viewBox="0 0 440 580">${DEFS}${body}<g id="done">${set.map((_,i)=>`<g id="d${i}"></g>`).join("")}</g><rect x="300" y="0" width="140" height="580" fill="#fff6cf"/><text x="370" y="24">ここから</text><text x="370" y="42">はこぼう</text><g id="piece"></g></svg><div id="msg" aria-live="polite">右の形を、体の正しい場所へ指で動かそう</div><p><button onclick="menu()">やめる</button></p>`;
@@ -169,7 +195,7 @@ function puzzle(k){
     if(p.x>300){home();return}
     if(Math.hypot(p.x-x,p.y-y)<=(here>=3?60:30)){
       $("d"+queue[c]).insertAdjacentHTML("beforeend",`<g>${shape}</g>`);
-      $("msg").innerHTML=`⭕ <b>${name}</b><br>${work}`;c++;
+      $("msg").innerHTML=`⭕ <b>${name}</b><br>${work}<br>💡 ${X[name]}`;c++;
       if(c<set.length)show();else{pc.innerHTML="";$("name").textContent=`🎉 かんせい！（ミス ${miss}）`;
         $("msg").insertAdjacentHTML("beforeend",`<br><button onclick="puzzle('${k}')">もう一度</button>`)}
     }else{miss++;here++;home();$("msg").textContent="❌ ちがうみたい。もう一度！";
