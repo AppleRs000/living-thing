@@ -101,30 +101,61 @@ function grow(i){
   scrollTo(0,0);
 }
 
-/* 体のパズル：[名前, はたらき, 形, 中心x, 中心y] */
+/* 体のパズル：[名前, はたらき, 形, 中心x, 中心y]（配列の順＝重なり順。うしろ→まえ） */
 const el=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
-const ln=(d,w)=>`<path d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const gr=(id,a,b,l)=>{const t=l?"linearGradient":"radialGradient";return `<${t} id="${id}"${l?' x1="0" y1="0" x2="1" y2="1"':' cx=".4" cy=".3" r=".9"'}><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></${t}>`};
+const DEFS=`<defs>${gr("gBr","#ffd3dc","#e48aa3")}${gr("gLu","#ffd2c8","#e79a8e")}${gr("gHe","#f26a62","#a21c22")}${gr("gLi","#c2603f","#7a2b22",1)}${gr("gSt","#f7b09a","#c9665a")}${gr("gKi","#c0605a","#7c2c30",1)}<linearGradient id="gB"><stop offset="0" stop-color="#d6c391"/><stop offset=".5" stop-color="#fbf6e4"/><stop offset="1" stop-color="#cfba88"/></linearGradient></defs>`;
+const pa=(d,w,c,dash)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="${dash?"butt":"round"}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:""}/>`;
+const fl=(d,f,s)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="1.2" stroke-linejoin="round"/>`;
+const mir=s=>`<g transform="translate(320 0) scale(-1 1)">${s}</g>`;
+const sh=s=>`<g fill="#a8935f" stroke="#a8935f" stroke-width="3" stroke-linejoin="round">${s}</g><g fill="url(#gB)" stroke="none">${s}</g>`;
+const st=(d,w)=>pa(d,w+2.5,"#a8935f")+pa(d,w,"#f1e6c3");
+const bone=(a,b,c,d,w)=>{const L=Math.hypot(c-a,d-b),ux=-(d-b)/L,uy=(c-a)/L,nx=ux*w*.3,ny=uy*w*.3,kx=ux*w*.34,ky=uy*w*.34,r=w*.31;return `<path d="M${a+nx} ${b+ny}L${c+nx} ${d+ny}L${c-nx} ${d-ny}L${a-nx} ${b-ny}Z"/>`+[[a,b],[c,d]].map(([x,y])=>`<circle cx="${x+kx}" cy="${y+ky}" r="${r}"/><circle cx="${x-kx}" cy="${y-ky}" r="${r}"/>`).join("")};
+
+/* ---- ないぞう ---- */
+const brain=fl("M155 60V88H165V60Z","#e8a8b4","#b5566f")+fl("M142 54C146 70 174 70 178 54C168 59 152 59 142 54Z","#d9809a","#b5566f")+fl("M124 40C120 18 142 8 160 14C178 8 200 18 196 40C196 54 184 62 170 59C164 62 156 62 150 59C136 62 124 54 124 40Z","url(#gBr)","#b5566f")+pa("M160 14C156 26 164 36 160 52",2,"#b5566f")+pa("M130 30Q138 22 146 30T154 28M128 42Q138 34 146 42T156 40M138 52Q146 46 152 52M166 28Q174 22 182 30T190 28M164 40Q174 34 182 42T192 40M168 52Q174 46 182 52",1.6,"#c4687f");
+const lungs=`<g transform="translate(9.6 9.6) scale(.94)">`+fl("M156 122C140 116 120 126 114 152C108 178 108 198 116 206C130 212 148 208 157 198C160 176 160 146 156 122Z","url(#gLu)","#c27d72")+fl("M164 122C180 116 200 126 206 152C212 178 212 198 204 206C192 212 178 208 170 200C166 194 174 188 176 180C168 174 164 160 164 122Z","url(#gLu)","#c27d72")+pa("M111 166C128 164 146 170 157 184M113 146C128 150 144 148 157 146M209 168C192 166 180 174 174 184",1.3,"#c9877c")+pa("M160 100V132",7,"#d9bba8")+pa("M160 100V132",7,"#a87d66","1.4 3.4")+pa("M160 132L146 148L130 158M146 148L132 140M160 132L174 148L190 158M174 148L188 140",3.5,"#d9bba8")+`</g>`;
+const heart=pa("M168 158C166 140 178 132 188 138C194 142 194 152 190 162",9,"#c8403a")+pa("M154 164C154 150 156 142 156 130",7,"#5b7fc0")+fl("M150 168C148 154 162 150 172 156C186 152 196 166 190 180C186 192 176 202 170 206C160 200 150 184 150 168Z","url(#gHe)","#7e1218")+pa("M156 170C164 180 172 190 176 198M174 162C184 168 188 178 184 188",1.6,"#8f1d1d")+pa("M158 164C160 160 166 158 170 160",2,"#ff9d96");
+const liver=fl("M128 244C120 246 118 256 124 260C130 262 134 254 132 246Z","#6f9a4e","#43662c")+fl("M106 214C122 204 150 206 178 216C184 222 176 232 160 234C150 244 130 252 114 244C104 238 102 224 106 214Z","url(#gLi)","#5a1d17")+pa("M150 208C152 218 156 226 158 234",1.6,"#5a1d17")+pa("M112 222C124 216 140 216 152 220",1.2,"#d9826a");
+const stomach=pa("M178 254C170 264 156 258 150 264",6,"#e6a98a")+pa("M164 196V204Q166 210 174 212",6,"#e0a090")+fl("M174 210C192 202 208 214 206 234C204 252 190 260 178 254C168 248 172 238 178 236C184 232 182 224 174 222Z","url(#gSt)","#8f3b34")+pa("M186 214C196 214 202 222 202 230M184 228C192 230 198 238 196 246",1.2,"#b25f52");
+const kid=fl("M136 244C122 244 118 262 122 276C125 288 138 290 144 282C140 276 140 270 144 264C148 254 146 244 136 244Z","url(#gKi)","#5b1c20")+fl("M124 242C130 234 142 236 146 244C140 240 132 240 124 242Z","#e8b84a","#9a7420")+pa("M143 268C150 266 156 262 158 256",2.5,"#c8403a")+pa("M143 275C150 276 156 280 158 286",2.5,"#5b7fc0")+pa("M141 284C146 296 148 306 150 314",2.5,"#e6c36a")+pa("M128 252C126 262 128 272 130 278",1.6,"#e08a82");
+const kidneys=pa("M158 238V296",5,"#c8403a")+pa("M163 238V296",5,"#5b7fc0")+kid+`<g transform="translate(320 -6) scale(-1 1)">${kid}</g>`;
+const CD="M121 336V282Q121 266 138 268Q160 292 182 268Q199 266 199 282V318C199 336 176 334 176 322C176 314 160 316 160 328V344";
+const colon=pa(CD,15,"#a8683c")+pa(CD,13,"#d9a070")+pa(CD,13,"#9a5a30","1.3 7")+pa(CD,2.5,"#f0c9a0")+`<ellipse cx="121" cy="338" rx="9" ry="8" fill="#d9a070" stroke="#a8683c"/>`+pa("M126 343C134 350 139 345 137 338",3,"#c98a5a");
+const SD="M146 298C162 293 182 295 184 301C185 307 168 307 156 306C142 305 134 310 138 316C142 322 164 319 178 321C190 323 186 331 174 331C162 331 150 329 142 325";
+const small=pa(SD,10,"#b9625f")+pa(SD,7.5,"#f2a6a0")+pa(SD,2,"#ffd9d4");
+
+/* ---- ほね ---- */
+const skull=sh(`<path d="M126 44C124 18 142 8 160 8C178 8 196 18 194 44C194 56 188 62 184 70L182 80Q160 86 138 80L136 70C132 62 126 56 126 44Z"/><path d="M138 74Q136 90 148 91Q160 95 172 91Q184 90 182 74Q176 83 160 83Q144 83 138 74Z"/>`)+`<g fill="#3a3122">${el(147,50,8,7)}${el(173,50,8,7)}<path d="M160 58L154 71Q160 67 166 71Z"/></g>`+pa("M146 77H174",5,"#fffdf4","3 1.6")+pa("M130 34C150 26 170 26 190 34M140 80Q160 85 180 80",1.2,"#a8935f");
+const spine=(()=>{let s="";const seg=(n,y0,stp,h,w0,dw,tp)=>{for(let i=0;i<n;i++){const y=y0+i*stp,w=w0+i*dw;s+=`<rect x="${160-w/2}" y="${y}" width="${w}" height="${h}" rx="${h/2.5}"/><rect x="${160-w*tp/2}" y="${y+h*.3}" width="${w*tp}" height="${h*.35}" rx="1"/>`}};seg(7,92,4.6,3.4,11,.3,1.8);seg(12,125,8.2,6.4,14,.6,2);seg(5,225,11.2,8.6,24,.5,1.7);s+=`<path d="M143 284Q160 290 177 284L170 316Q160 330 150 316Z"/><path d="M156 322Q160 338 164 322Z"/>`;return sh(s)})();
+const ribs=(()=>{let s="";[32,38,44,48,50,50,48,44,40,36].forEach((w,i)=>{const ys=118+i*9,ye=122+i*7;s+=`M168 ${ys}Q${160+w} ${ys-10} ${160+w} ${ys+16}Q${160+w} ${ys+30} 166 ${ye}`});const R=st(s,4.5);return R+mir(R)+sh(`<path d="M151 116H169L166 132L165 188L160 200L155 188L154 132Z"/>`)})();
+const pelvis=sh(`<path fill-rule="evenodd" d="M114 288C120 278 138 278 150 286H170C182 278 200 278 206 288C210 306 204 324 192 338L184 348Q160 358 136 348L128 338C116 324 110 306 114 288ZM142 304C146 296 174 296 178 304C180 316 170 330 160 330C150 330 140 316 142 304Z"/>`)+`<g fill="none" stroke="#a8935f" stroke-width="1.5"><circle cx="136" cy="334" r="10"/><circle cx="184" cy="334" r="10"/></g>`+pa("M122 292C128 288 140 292 146 300M198 292C192 288 180 292 174 300",1.3,"#b8a272");
+const am=st("M154 112Q128 106 100 114",5)+sh(bone(94,128,78,204,13)+`<circle cx="95" cy="126" r="8"/>`+bone(80,206,66,290,8)+bone(72,207,56,288,7));
+const arms=am+mir(am);
+const lg=sh(bone(132,356,130,450,13)+`<circle cx="136" cy="334" r="9"/><path d="M130 350L138 336L146 344L134 362Z"/><circle cx="124" cy="352" r="6"/>`+bone(130,458,130,544,10)+bone(119,462,119,540,5.5))+sh(el(131,453,7,8));
+const legs=lg+mir(lg);
+
 const P={organ:[
-["のう","考えたり、体に命令を出したりする",`<path fill="#f3a9bd" d="M128 42C124 18 148 12 160 18C176 10 198 28 190 46C186 62 134 62 128 42Z"/>`,160,38],
-["はい","空気中の酸素を取り入れ、二酸化炭素を出す",`<path fill="#f5b7a8" d="M150 122C120 122 108 165 108 200Q130 188 150 196ZM170 122C200 122 212 165 212 200Q190 188 170 196Z"/>`,160,160],
-["心ぞう","血液を全身に送り出す",`<path fill="#d9433b" d="M168 196C130 170 154 148 168 164C184 148 204 170 168 196Z"/>`,169,176],
-["かんぞう","養分をたくわえたり、体に悪いものを分解したりする",`<path fill="#9b4a35" d="M108 210Q140 196 176 212Q150 246 110 240Z"/>`,135,222],
-["い","食べ物を消化する",`<path fill="#f2c14e" d="M178 208C214 204 214 250 176 252Q158 252 156 240C182 240 184 230 178 208Z"/>`,188,232],
-["じんぞう","血液から、いらないものをこし出して、にょうを作る（体の後ろがわ）",`<g fill="#a5539a">${el(122,268,11,19)}${el(198,268,11,19)}</g>`,160,268],
-["大ちょう","おもに水分を吸収する",`<g stroke="#d08a5a">${ln("M128 335V268H192V335H172",15)}</g>`,160,300],
-["小ちょう","消化された養分を吸収する",`<g stroke="#f08f8f">${ln("M144 286H176Q186 296 176 300H146Q136 310 146 314H176Q186 324 170 326H148",9)}</g>`,160,306]
+["のう","考えたり、体に命令を出したりする",brain,160,38],
+["じんぞう","血液から、いらないものをこし出して、にょうを作る（体の後ろがわ）",kidneys,160,266],
+["大ちょう","おもに水分を吸収する",colon,160,300],
+["小ちょう","消化された養分を吸収する",small,160,310],
+["い","食べ物を消化する",stomach,188,232],
+["かんぞう","養分をたくわえたり、体に悪いものを分解したりする",liver,135,222],
+["はい","空気中の酸素を取り入れ、二酸化炭素を出す",lungs,160,160],
+["心ぞう","血液を全身に送り出す",heart,169,176]
 ],bone:[
-["ずがいこつ","のうを守る",`<path fill="#f7efd8" d="M130 46C130 8 190 8 190 46Q190 60 178 66V76H142V66Q130 60 130 46Z"/>`,160,42],
-["せぼね","体をささえる",`<g stroke="#c9b98a">${ln("M160 86V296",12)}</g>`,160,190],
-["ろっこつ","心ぞうやはいを守る",`<g stroke="#b09a63">${[124,144,164,184].map(y=>ln(`M160 ${y}C120 ${y} 104 ${y+18} 120 ${y+28}M160 ${y}C200 ${y} 216 ${y+18} 200 ${y+28}`,6)).join("")}</g>`,160,166],
-["こつばん","内ぞうをささえ、足の骨とつながる",`<path fill="#efe3bd" d="M116 280Q160 310 204 280L192 334Q160 312 128 334Z"/>`,160,310],
-["うでの骨","物を持ったり、動かしたりする。ひじの関節で曲がる",`<g stroke="#e3d3a0">${ln("M100 122L76 208L62 290M220 122L244 208L258 290",11)}</g>`,160,206],
-["足の骨","体をささえて歩く。ひざの関節で曲がる",`<g stroke="#e3d3a0">${ln("M134 344L130 448L128 544M186 344L190 448L192 544",13)}</g>`,160,444]
+["こつばん","内ぞうをささえ、足の骨とつながる",pelvis,160,310],
+["せぼね","体をささえる",spine,160,205],
+["ろっこつ","心ぞうやはいを守る",ribs,160,166],
+["うでの骨","物を持ったり、動かしたりする。ひじの関節で曲がる",arms,160,206],
+["足の骨","体をささえて歩く。ひざの関節で曲がる",legs,160,444],
+["ずがいこつ","のうを守る",skull,160,42]
 ]};
-const body=`<g fill="#ffe3c9" stroke="#c99" stroke-width="2">${el(160,48,42,44)}<path d="M140 88H180V104Q232 106 238 130L276 296L250 302L214 180L208 345L206 560H172L164 370H156L148 560H114L112 345L106 180L70 302L44 296L82 130Q88 106 140 104Z"/></g>`;
+const body=`<g fill="#ffeedd" stroke="#c99" stroke-width="2">${el(160,48,42,44)}<path d="M140 88H180V104Q232 106 238 130L276 296L250 302L214 180L208 345L206 560H172L164 370H156L148 560H114L112 345L106 180L70 302L44 296L82 130Q88 106 140 104Z"/></g>`;
 function puzzle(k){
   const set=P[k],queue=shuffle(set.map((_,i)=>i));let c=0,miss=0,here=0,start=null,off;
-  app.innerHTML=`<h2 id="name"></h2><svg id="s" viewBox="0 0 440 580">${body}<g id="done"></g><rect x="300" y="0" width="140" height="580" fill="#fff6cf"/><text x="370" y="24">ここから</text><text x="370" y="42">はこぼう</text><g id="piece" stroke="#553" stroke-width="1"></g></svg><div id="msg" aria-live="polite">右の形を、体の正しい場所へ指で動かそう</div><p><button onclick="menu()">やめる</button></p>`;
+  app.innerHTML=`<h2 id="name"></h2><svg id="s" viewBox="0 0 440 580">${DEFS}${body}<g id="done">${set.map((_,i)=>`<g id="d${i}"></g>`).join("")}</g><rect x="300" y="0" width="140" height="580" fill="#fff6cf"/><text x="370" y="24">ここから</text><text x="370" y="42">はこぼう</text><g id="piece"></g></svg><div id="msg" aria-live="polite">右の形を、体の正しい場所へ指で動かそう</div><p><button onclick="menu()">やめる</button></p>`;
   const svg=$("s"),pc=$("piece");
   const place=(x,y)=>pc.setAttribute("transform",`translate(${x-set[queue[c]][3]} ${y-set[queue[c]][4]})`);
   const home=()=>{const big=set[queue[c]][3]===160&&["せぼね","うでの骨","足の骨"].includes(set[queue[c]][0]);
@@ -137,7 +168,7 @@ function puzzle(k){
   svg.onpointerup=e=>{if(!start)return;start=null;const p=pt(e),[name,work,shape,x,y]=set[queue[c]];
     if(p.x>300){home();return}
     if(Math.hypot(p.x-x,p.y-y)<=(here>=3?60:30)){
-      $("done").insertAdjacentHTML("beforeend",`<g stroke="#553" stroke-width="1">${shape}</g>`);
+      $("d"+queue[c]).insertAdjacentHTML("beforeend",`<g>${shape}</g>`);
       $("msg").innerHTML=`⭕ <b>${name}</b><br>${work}`;c++;
       if(c<set.length)show();else{pc.innerHTML="";$("name").textContent=`🎉 かんせい！（ミス ${miss}）`;
         $("msg").insertAdjacentHTML("beforeend",`<br><button onclick="puzzle('${k}')">もう一度</button>`)}
